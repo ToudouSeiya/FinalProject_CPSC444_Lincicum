@@ -495,10 +495,7 @@ function walk(x, z, delta){
     position.x += x * delta;
     position.z += z * delta;
 
-    //set rotation
-    if (x !== 0 || z !== 0) {
-        player.rotation.y = -Math.atan2(z, x) + Math.PI / 2;
-    }
+    
 
     //animate
     playerIdle.stop();
@@ -522,6 +519,10 @@ function walk(x, z, delta){
     if(! playerColliding(x, z, delta)){
         player.position.copy(position);
     }
+    //set rotation
+    if (x !== 0 || z !== 0) {
+        player.rotation.y = -Math.atan2(z, x) + Math.PI / 2;
+    }
 }
 
 function playerColliding(x, z, delta){
@@ -534,6 +535,7 @@ function playerColliding(x, z, delta){
         let objectBox = new THREE.Box3().setFromObject(object);
 
         if (playerBox.intersectsBox(objectBox)) {
+            //console.log("Collision detected with object:", object.name);
             colliding = true;
             break;
         }

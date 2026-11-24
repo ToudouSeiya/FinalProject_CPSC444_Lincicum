@@ -8,9 +8,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const loader = new GLTFLoader();
-let mixers = [];
+const mixers = {};
+const idles = {};
+const selects = {};
 let playerMixer;
 let playerIdle;
+let playerSelect;
 let playerWalk;
 let walking = false;
 
@@ -73,7 +76,7 @@ document.body.appendChild(renderer.domElement);
 // ---------------------------------------------------
 const ambientLight = new THREE.AmbientLight(
     0xff9900,
-    0.7
+    1
 );
 scene.add(ambientLight);
 
@@ -144,11 +147,21 @@ winBLight.castShadow = true;
 scene.add(winBLight);
 scene.add(winBLight.target);
 
+//light coming in from door
+const doorLight = new THREE.PointLight(
+    0xffffff,
+    100
+);
+doorLight.position.set(-3, 1, 25);
+doorLight.decay = 1.5;
+doorLight.castShadow = true;
+scene.add(doorLight);
+
 // const helper = new THREE.SpotLightHelper(win1Light, 1);
 // scene.add(helper);
 
 //fix shadow artifacts (help from AI)
-for (const light of [win1Light, win2Light, win3Light, winBLight, fireLight]) {
+for (const light of [win1Light, win2Light, win3Light, winBLight, fireLight, doorLight]) {
     light.shadow.bias = -0.0001;
     light.shadow.normalBias = 0.02;
     light.shadow.camera.near = 0.1;
@@ -221,6 +234,7 @@ let patron;
 
 let position;
 
+
 loader.load('models/deer.glb', function(gltf) {
     const deer = gltf.scene;
     deer.position.set(-19, 0.1, -12);
@@ -240,9 +254,13 @@ loader.load('models/deer.glb', function(gltf) {
     });
 
     //animation
-    mixers.push(new THREE.AnimationMixer(gltf.scene));
-    const action = mixers[mixers.length - 1].clipAction(gltf.animations[0]);
+    mixers.patron = new THREE.AnimationMixer(gltf.scene);
+    const action = mixers.patron.clipAction(gltf.animations[0]);
+    idles.patron = action;
     action.play();
+
+    const select = mixers.patron.clipAction(gltf.animations[2]);
+    selects.patron = select;
 });
 
 //the deer's box
@@ -277,9 +295,12 @@ loader.load('models/puma.glb', function(gltf) {
     });
 
     //animation
-    mixers.push(new THREE.AnimationMixer(gltf.scene));
-    const action = mixers[mixers.length - 1].clipAction(gltf.animations[3]);
+    mixers.king = new THREE.AnimationMixer(gltf.scene);
+    const action = mixers.king.clipAction(gltf.animations[3]);
     action.play();
+
+    idles.king = action;
+    selects.king = mixers.king.clipAction(gltf.animations[7]);
 
     puma.visible = false;
 });
@@ -321,6 +342,7 @@ loader.load('models/coyote.glb', function(gltf) {
     playerIdle = playerMixer.clipAction(gltf.animations[0]);
     playerIdle.play();
     playerWalk = playerMixer.clipAction(gltf.animations[1]);
+    playerSelect = playerMixer.clipAction(gltf.animations[2]);
 
     position = player.position.clone();
 });
@@ -344,9 +366,12 @@ loader.load('models/bison.glb', function(gltf) {
     });
 
     //animation
-    mixers.push(new THREE.AnimationMixer(gltf.scene));
-    const action = mixers[mixers.length - 1].clipAction(gltf.animations[0]);
+    mixers.bartender = new THREE.AnimationMixer(gltf.scene);
+    const action = mixers.bartender.clipAction(gltf.animations[0]);
     action.play();
+
+    idles.bartender = action;
+    selects.bartender = mixers.bartender.clipAction(gltf.animations[2]);
 });
 
 //----------------------------------------------------------------------------
@@ -428,6 +453,7 @@ function handleKeys(delta)
 
    if (isPressed("E")){
         //interact
+        //changeCameraPosition("player");
    }
 }
 
@@ -453,8 +479,8 @@ function animate(now) {
     handleKeys(delta);
 
     //update animation mixers
-    for (const mixer of mixers) {
-        mixer.update(delta);
+    for (const mixer in mixers) {
+        mixers[mixer].update(delta);
     }
 
     //stop walking animation if not walking
@@ -566,7 +592,14 @@ function playerColliding(x, z, delta){
 }
 
 function changeCameraPosition(key) {
-    camera.position.set(cameraPositions[key]['pos'][0], cameraPositions[key]['pos'][1], cameraPositions[key]['pos'][2]);
-    camera.lookAt(new THREE.Vector3(cameraPositions[key]['look'][0], cameraPositions[key]['look'][1], cameraPositions[key]['look'][2]));
-    currentCam = key;
+    if(key == "player") {
+        camera.position.set(player.position.x, player.position.y + 3, player.position.z - 3);
+        camera.lookAt(player.position.x, player.position.y, player.position.z);
+        currentCam = key;
+    }
+    else{
+        camera.position.set(cameraPositions[key]['pos'][0], cameraPositions[key]['pos'][1], cameraPositions[key]['pos'][2]);
+        camera.lookAt(new THREE.Vector3(cameraPositions[key]['look'][0], cameraPositions[key]['look'][1], cameraPositions[key]['look'][2]));
+        currentCam = key;
+    }
 }

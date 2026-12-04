@@ -23,6 +23,8 @@ const raycaster = new THREE.Raycaster();
 const objects = [];
 
 //cutscene variables
+
+//scenes contain lists of shots, which contain camera shots, lists of dialogue lines, animations, and audio
 const scenes = {
     "opening": [
         {
@@ -30,7 +32,7 @@ const scenes = {
             "dialogue": [
                 "Family has always been the most important thing to me in life.",
                 "Nothing matters to me more than them. I would die for my lovely mate and every single one of my darling pups.",
-                "Yesterday, my precious pup was taken away.",
+                "Yesterday, my precious youngest pup was taken away.",
                 "After hours of desparate searching, I recieved an anonymous note telling me to come here... The Roaring Bison.",
                 "I don't know what I'll find here, but I do know that I'll do anything to get my pup back!"
             ],
@@ -64,8 +66,173 @@ const scenes = {
             "endCam": "frontTavern"
         }
     ],
-    "bartender": [],
-    "patron": []
+    "bartender": [
+        {
+            "cam":"bartender",
+            "animation": {
+                "target": "bartender",
+                "name" : "select"
+            },
+            "dialogue": [
+                "You going to explain yourself, or do I need to kick you out?"
+            ]
+        },
+        {
+            "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "<i>I see why they call it the </i> Roaring <i> Bison...</i>"
+            ]
+        },
+        {
+            "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "I got a note telling me to come here. Safe to assume you didn't give it to me?"
+            ]
+        },
+        {
+            "cam": "bartender",
+            "animation": {
+                "target": "bartender",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Can't say that I did. Nor do I know who would have...",
+                "Anyone who knows me knows I wouldn't want any carnivores coming in here!"
+            ]
+        },
+        {
+            "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "<i>As if I'd like to come to this side of town with the way you treat me...</i>"
+            ]
+        },
+        {
+            "cam": "patron",
+            "animation": {
+                "target": "patron",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Didn't you say you're closed? Who's that over there?"
+            ]
+        },
+        {
+            "cam": "bartender",
+            "animation": {
+                "target": "bartender",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Hmphhh... You're sure a nosy one, aren't you?",
+                "They're one of our overnight guests. What's it to you?"
+            ]
+        },
+        {
+            "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "So you have guests? Could it be one of them that sent me this note?"
+            ]
+        },
+        {
+            "cam": "bartender",
+            "animation": {
+                "target": "bartender",
+                "name": "idle"
+            },
+            "dialogue": [
+                "I suppose that's possible. That one over there's not a regular, so I wouldn't know.",
+                "They have been acting a little shady... Not sure what they've got in that box over there, and I'm pretty sure they snuck a guest in last night.",
+                "But I try not to ask questions. They rented the room, so who am I to stop them from having a guest?",
+                "Money's money, am I right? I suppose I'd even let a <i>carnivore</i> stay here if they paid."
+            ]
+        },
+        {
+            "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "<i>Interesting. Sounds like this shady patron is my best suspect.</i>"
+            ]
+        },
+        {
+            "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "Mind if I ask them a few questions?"
+            ]
+        },
+        {
+            "cam": "bartender",
+            "animation": {
+                "target": "bartender",
+                "name": "idle"
+            },
+            "dialogue": [
+                "I suppose it wouldn't hurt. Just don't take too long, and don't try to go into the back or anything."
+            ],
+            "updateQuest": true,
+            "endCam": "frontTavern"
+        }
+    ],
+    "bartenderTwo" : [
+        {
+            "cam": "bartender",
+            "animation": {
+                "target": "bartender",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Hurry up and get out of here if you're done!"
+            ],
+            "endCam": "frontTavern"
+        }
+    ],
+    "patron": [
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "select"
+            },
+            "dialogue": [
+                "Huh? Whaddyou want?"
+            ] ,
+            "endCam": "backTavern"
+        }
+    ],
+    "patronTwo": [
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "select"
+            },
+            "dialogue": [
+                "Huh? Whaddyou want?"
+            ] 
+        }
+    ]
 }
 let cutscene;
 let shotI;
@@ -73,7 +240,7 @@ let dialogueI;
 
 const cameraPositions = {
     'frontTavern' : {
-        'pos' : [-5, 10, 30],
+        'pos' : [0, 10, 30],
         'look' : [0, 0, 0]
     },
     'backTavern' : {
@@ -87,6 +254,14 @@ const cameraPositions = {
     'bartender' : {
        'pos' : [7, 7, 17],
         'look': [8, 5, 4] 
+    },
+    'patron' : {
+        'pos' : [-5, 7, 5],
+        'look': [-19, 5, -12] 
+    },
+    'patron2' : {
+        'pos' : [-12, 7, -6],
+        'look': [-19, 2, -12] 
     }
 };
 let currentCam = 'frontTavern';
@@ -96,7 +271,8 @@ const quests = [
     "",
     "Talk to the bartender",
     "Confront the shifty patron",
-    "Find the "
+    "Search the boxes for the missing key",
+    "Head to the back room"
 ]
 
 
@@ -523,7 +699,7 @@ document.onkeyup = function handleKeyUp(event) {
 	//Place key up detection code here
     //check to see if they're continuing dialogue when buttons are released
   
-        if(controlLock && (key == "E" || key == " ")){
+        if(controlLock && key == " "){
             updateCutscene();
         }
 }
@@ -753,12 +929,22 @@ function checkInteraction(){
             
             //bartender
             if(obj.object.name == "Barra_Barra_central_0"){
-                console.log("bartender!");
+                if(!controlLock && currentQuest==1){
+                    startScene("bartender");
+                }
+                else if (!controlLock){
+                    startScene("bartenderTwo");
+                }
             }
 
             //patron
             if (obj.object.name == "patron"){
-                console.log("patron!");
+                if(!controlLock && currentQuest==2){
+                    startScene("patron");
+                }
+                else if (!controlLock){
+                    startScene("patronTwo");
+                }
             }
 
             //poster
@@ -806,14 +992,28 @@ function startScene(sceneName){
 
     if(shot["animation"]["target"] == "player"){
         playerMixer.stopAllAction();
-        
+                
         if(shot["animation"]["name"] == "select"){
             playerSelect.play();
+        }
+        else if(shot["animation"]["name"] == "idle"){
+            playerIdle.play();
+        }
+    }
+    //if not player...
+    else{
+        let target = shot["animation"]["target"];
+        mixers[target].stopAllAction();
+        if(shot["animation"]["name"] == "select"){
+            selects[target].play();
+        }
+        else if(shot["animation"]["name"] == "idle"){
+            idles[target].play();
         }
     }
 }
 
-//called when the player presses e or space during a cutscene
+//called when the player presses space during a cutscene
 function updateCutscene(){
     //go to the next line of dialogue 
     dialogueI++;
@@ -839,6 +1039,9 @@ function updateCutscene(){
                 if(shot["animation"]["name"] == "select"){
                     playerSelect.play();
                 }
+                else if(shot["animation"]["name"] == "idle"){
+                    playerIdle.play();
+                }
             }
             //if not player...
             else{
@@ -846,6 +1049,9 @@ function updateCutscene(){
                 mixers[target].stopAllAction();
                 if(shot["animation"]["name"] == "select"){
                     selects[target].play();
+                }
+                else if(shot["animation"]["name"] == "idle"){
+                    idles[target].play();
                 }
             }
 
@@ -862,10 +1068,6 @@ function updateCutscene(){
     else{
         updateDialogue(cutscene[shotI]["dialogue"][dialogueI]);
     }
-}
-
-function nextShot(){
-
 }
 
 function endScene(){

@@ -23,6 +23,7 @@ const raycaster = new THREE.Raycaster();
 const objects = [];
 
 //cutscene variables
+let keyFound = false;
 
 //scenes contain lists of shots, which contain camera shots, lists of dialogue lines, animations, and audio
 const scenes = {
@@ -314,6 +315,32 @@ const scenes = {
             "endCam": "backTavern" 
         }
     ],
+    "patronNoKey": [
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "select"
+            },
+            "dialogue": [
+                "Got my key or what?"
+            ],
+            "endCam": "backTavern" 
+        }
+    ],
+    "patronIdle": [
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "select"
+            },
+            "dialogue": [
+                "Huh? Whaddyou want?"
+            ],
+            "endCam": "backTavern" 
+        }
+    ],
     "patronTwo": [
         {
           "cam": "patron2",
@@ -325,6 +352,58 @@ const scenes = {
                 "Huh? Whaddyou want?"
             ],
             "endCam": "backTavern" 
+        }
+    ],
+    "chest1": [
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "It seems like this one is locked. Well, probably won't be here."
+            ],
+            "endCam": "backTavern" 
+        }
+    ],
+    "chest2": [
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Ah, there it is! Hopefully this is the key they're looking for."
+            ],
+            "endCam": "backTavern" 
+        }
+    ],
+    "crate1": [
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Nope, nothing here."
+            ],
+            "endCam": "frontTavern" 
+        }
+    ],
+    "crate2": [
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "I think I'd see it if it were on top of one of these. Maybe behind the stairs?"
+            ],
+            "endCam": "frontTavern" 
         }
     ]
 }
@@ -364,8 +443,9 @@ let currentQuest = 0;
 const quests = [
     "",
     "Talk to the bartender",
-    "Confront the shifty patron",
+    "Confront the shady patron",
     "Search the boxes for the missing key",
+    "Give the key to the shady patron",
     "Head to the back room"
 ]
 
@@ -594,7 +674,7 @@ doorWall.visible = false;
 //the other wall
 const wallTexture = await textureLoader.loadAsync('textures/wall.jpg');
 const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(0.1, 20, 30),
+    new THREE.BoxGeometry(0.1, 20, 40),
     new THREE.MeshBasicMaterial({
         map: wallTexture,
          color: 0x442200
@@ -1036,8 +1116,14 @@ function checkInteraction(){
                 if(!controlLock && currentQuest==2){
                     startScene("patron");
                 }
-                else if (!controlLock){
+                else if (!controlLock && currentQuest==3 && !keyFound){
+                    startScene("patronNoKey");
+                }
+                else if (!controlLock && currentQuest==3 && !keyFound){
                     startScene("patronTwo");
+                }
+                else {
+                    startScene("patronIdle")
                 }
             }
 
@@ -1046,8 +1132,27 @@ function checkInteraction(){
                 changeCameraPosition("poster");
             }
 
-            //boxes?
-
+            //boxes
+            //first chest behind stairs
+            if (!controlLock && currentQuest==3){
+                if (obj.object.name == "Cofre1_Cofre_2_0"){
+                    startScene("chest1");
+                }
+                //back chest behind stairs
+                if (obj.object.name == "Cofre_Cofre_1_0"){
+                    startScene("chest2");
+                    keyFound = true;
+                    updateQuest();
+                }
+                //crate by front table
+                if (obj.object.name == "Caja_Caja_1_0"){
+                    startScene("crate2");
+                }
+                //crates by bottom right corner
+                if (obj.object.name == "Caja4_Caja_4_0" || obj.object.name == "Caja2_Caja_2_0") {
+                    startScene("crate2");
+                }
+            }
         }
         
     }

@@ -85,7 +85,7 @@ const cameraPositions = {
         'look': [-10, 5, -14.5]
     },
     'bartender' : {
-       'pos' : [7, 10, 17],
+       'pos' : [7, 7, 17],
         'look': [8, 5, 4] 
     }
 };
@@ -777,7 +777,7 @@ function checkInteraction(){
 function changeCameraPosition(key) {
     if(key == "player") {
         //need to add something that takes into account facing direction
-        camera.position.set(player.position.x - 3, player.position.y + 3.5, player.position.z - 4);
+        camera.position.set(player.position.x - 3, player.position.y + 3, player.position.z - 4);
         camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
         currentCam = key;
 

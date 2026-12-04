@@ -4,7 +4,7 @@
 document.onmousemove = getMousePosition;
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+//import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const loader = new GLTFLoader();
@@ -17,6 +17,7 @@ let playerSelect;
 let playerWalk;
 let walking = false;
 
+const raycaster = new THREE.Raycaster();
 
 const objects = [];
 
@@ -28,9 +29,37 @@ const cameraPositions = {
     'backTavern' : {
         'pos' : [0, 15, 10],
         'look' : [-5, 0, -7]
+    },
+    'poster' : {
+        'pos' : [-10, 5, -12],
+        'look': [-10, 5, -14.5]
     }
 };
 let currentCam = 'frontTavern';
+
+let currentQuest = 0;
+const quests = [
+    "Talk to the bartender",
+    "Confront the shifty patron"
+]
+
+const scenes = {
+    "opening": [
+        {
+            "cam": "player",
+            "dialogue": [
+                "Family has always been the most important thing to me in life.",
+                "Nothing matters to me more than them. I would die for my lovely mate and every single one of my darling pups.",
+                "Yesterday, my precious pup was taken away.",
+                "After hours of desparate searching, I recieved an anonymous note telling me to come here... The Roaring Bison.",
+                "I don't know what I'll find here, but I do know that I'll do anything to get my pup back!",
+                "It's morning so it's pretty much empty in here, as expected. I guess let's start by talking to the bartender."
+            ]
+        }
+    ],
+    "bartender": [],
+    "patron": []
+}
 
 // ---------------------------------------------------
 // Scene
@@ -218,6 +247,29 @@ loader.load('models/tavern.glb', function(gltf) {
     backroom.visible = false;
 });
 
+const textureLoader = new THREE.TextureLoader();
+const posterTexture = await textureLoader.loadAsync( 'textures/WantedPoster.png' );
+
+//wanted poster
+const poster = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 3, 0.1),
+    new THREE.MeshBasicMaterial({
+        map: posterTexture,
+        color: 0x777777
+    })
+);
+poster.position.set(-10, 5, -14.5);
+scene.add(poster);
+poster.receiveShadow = true;
+
+//collision object on the same y level as player
+const posterCollision = new THREE.Mesh(
+    new THREE.BoxGeometry(4, 2, 2),
+    new THREE.MeshBasicMaterial({"visible":false})
+);
+posterCollision.position.set(-10, 1, -14.5);
+posterCollision.name = "poster";
+scene.add(posterCollision);
 
 // ---------------------------------------------------
 // Shapes
@@ -250,6 +302,8 @@ loader.load('models/deer.glb', function(gltf) {
             object.receiveShadow = true;
 
             objects.push(object);
+
+            object.name = "patron";
         }
     });
 
@@ -272,8 +326,19 @@ loader.load('models/box.glb', function(gltf){
     box.castShadow = true;
     box.receiveShadow = true;
 
+    box.name = "box";
+
     objects.push(box);
 });
+
+//a collision object for the deer+box
+const patronCollision = new THREE.Mesh(
+    new THREE.BoxGeometry(8, 8, 8),
+    new THREE.MeshBasicMaterial({"visible": false})
+);
+patronCollision.position.set(-17, 4, -11);
+patronCollision.name = "patron";
+scene.add(patronCollision);
 
 loader.load('models/puma.glb', function(gltf) {
     const puma = gltf.scene;
@@ -453,7 +518,7 @@ function handleKeys(delta)
 
    if (isPressed("E")){
         //interact
-        //changeCameraPosition("player");
+        checkInteraction();
    }
 }
 
@@ -525,8 +590,16 @@ window.addEventListener('resize', () => {
 });
 }
 
+// ---------------------------------------------------
+// Helper Functions
+// ---------------------------------------------------
+
 function finishLoading(){
     document.getElementById("loadingScreen").style.visibility = "hidden";
+}
+
+function updateQuestText(text){
+    document.getElementById("quest").innerHTML = text;
 }
 
 function walk(x, z, delta){
@@ -565,10 +638,10 @@ function walk(x, z, delta){
     }
 
     //check if camera changes
-    if(currentCam == "frontTavern" && player.position.z <= 5){
+    if(currentCam != "backTavern" && player.position.z <= 5){
         changeCameraPosition("backTavern");
     }
-    else if(currentCam == "backTavern" && player.position.z > 5){
+    else if(currentCam != "frontTavern" && player.position.z > 5){
         changeCameraPosition("frontTavern");
     }
 }
@@ -601,5 +674,39 @@ function changeCameraPosition(key) {
         camera.position.set(cameraPositions[key]['pos'][0], cameraPositions[key]['pos'][1], cameraPositions[key]['pos'][2]);
         camera.lookAt(new THREE.Vector3(cameraPositions[key]['look'][0], cameraPositions[key]['look'][1], cameraPositions[key]['look'][2]));
         currentCam = key;
+    }
+}
+
+function checkInteraction(){
+    const direction = new THREE.Vector3(0,0,1).applyQuaternion(player.quaternion);
+
+    raycaster.set(player.position, direction);
+    raycaster.far = 4;      
+
+    const hits = raycaster.intersectObjects(scene.children);
+
+    if(hits.length > 0){
+        //check what it's interacting with
+        for(const obj of hits) {
+            
+            //bartender
+            if(obj.object.name == "Barra_Barra_central_0"){
+                console.log("bartender!");
+            }
+
+            //patron
+            if (obj.object.name == "patron"){
+                console.log("patron!");
+            }
+
+            //poster
+            if (obj.object.name == "poster"){
+                changeCameraPosition("poster");
+            }
+
+            //boxes?
+
+        }
+        
     }
 }

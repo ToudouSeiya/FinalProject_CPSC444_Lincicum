@@ -21,6 +21,16 @@
             z-index: 100;
         }
 
+        #quests {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: white;
+            background: rgba(108, 108, 22, 0.9);
+            padding: 10px;
+            z-index: 100;
+        }
+
         
         #loadingScreen {
             position: absolute;
@@ -56,16 +66,21 @@
 </head>
 <body>
 <div id="instructions">
-    <h3>Final Project</h3>
-
     <p>
-        Move the coyote using WASD or the Arrow Keys
+        <b>Move:</b>  <b>WASD</b> or <b>Arrow Keys</b> <br>
+        <b>Interact:  </b><b>E</b>
     </p>
   
 </div>
 
+<div id="quests">
+    <h2>Find Your Missing Pup</h2>
+    <h3 id="quest">Talk to the bartender</h3>
+</div>
+
 <div id="loadingScreen">
     <h1>Final Project - Morgan Lincicum</h1><br>
+    <h1>"The Missing Pup"</h1><br>
     <h1>Loading...</h1>
 </div>
 

@@ -43,7 +43,7 @@ const scenes = {
             "cam": "bartender",
             "dialogue": [
                 "Oi, we're closed! What're you-",
-                "A coyote, huh... What's a /meat-eater/ like you doing here?"
+                "A coyote, huh... What's a <i>meat-eater</i> like you doing here?"
             ],
             "animation": {
                 "target": "bartender",
@@ -85,7 +85,7 @@ const cameraPositions = {
         'look': [-10, 5, -14.5]
     },
     'bartender' : {
-       'pos' : [-5, 10, 15],
+       'pos' : [7, 10, 17],
         'look': [8, 5, 4] 
     }
 };
@@ -320,6 +320,18 @@ const doorWall = new THREE.Mesh(
 doorWall.position.set(8, 5, 25);
 scene.add(doorWall);
 doorWall.visible = false;
+
+//the other wall
+const wallTexture = await textureLoader.loadAsync('textures/wall.jpg');
+const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 20, 30),
+    new THREE.MeshBasicMaterial({
+        map: wallTexture,
+         color: 0x442200
+    })
+);
+wall.position.set(-22, 10, 0);
+scene.add(wall);
 
 // ---------------------------------------------------
 // Animal Models

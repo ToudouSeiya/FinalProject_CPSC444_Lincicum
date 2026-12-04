@@ -217,8 +217,101 @@ const scenes = {
             },
             "dialogue": [
                 "Huh? Whaddyou want?"
-            ] ,
-            "endCam": "backTavern"
+            ] 
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "You wouldn't happen to be the one who left me a note this morning, would you?"
+            ] 
+        },
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "select"
+            },
+            "dialogue": [
+                "A note?",
+                "...",
+                "...",
+                "I might have the information to help you, but I'll need something from you first."
+            ] 
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "You have information?! Tell me!"
+            ] 
+        },
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "idle"
+            },
+            "dialogue": [
+                "W-whoah, slow down there!",
+                "I ain't got what you're looking for exactly, but I know who you need to talk to.",
+                "Only, I figure we can do a little exchange, see?",
+                "I'm looking for something myself."
+            ] 
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "And what's that?"
+            ] 
+        },
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "idle"
+            },
+            "dialogue": [
+                "I had a very important key in this box, but I can't find it now.",
+                "I think it might've gotten mixed up with some of the tavern's stuff when they were cleaning last night.",
+                "If so it's probably in one of these boxes around here.",
+                "I can't leave this box alone... don't ask why. It ain't any of your business.",
+                "But could you look around the tavern for me?",
+                "If you bring me the key, I'll tell you who you're looking for."
+            ] 
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "<i>Shady is right... But I guess I have no choice.</i>",
+                "<i>I just hope I'm not helping this guy do anything illicit.</i>"
+            ] 
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "You've got a deal."
+            ],
+            "updateQuest" : true,
+            "endCam": "backTavern" 
         }
     ],
     "patronTwo": [
@@ -230,7 +323,8 @@ const scenes = {
             },
             "dialogue": [
                 "Huh? Whaddyou want?"
-            ] 
+            ],
+            "endCam": "backTavern" 
         }
     ]
 }
@@ -962,9 +1056,15 @@ function checkInteraction(){
 //Cutscene Related
 function changeCameraPosition(key) {
     if(key == "player") {
-        //need to add something that takes into account facing direction
-        camera.position.set(player.position.x - 3, player.position.y + 3, player.position.z - 4);
-        camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
+        //check position to make sure the best shot is achieved
+        if(player.position.z >= 0){
+            camera.position.set(player.position.x - 3, player.position.y + 3, player.position.z - 4);
+            camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
+        }
+        else {
+            camera.position.set(player.position.x - 5, player.position.y + 3, player.position.z + 2);
+            camera.lookAt(player.position.x, player.position.y + 1, player.position.z );
+        }
         currentCam = key;
 
         doorWall.visible = true;

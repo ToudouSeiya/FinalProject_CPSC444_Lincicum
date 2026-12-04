@@ -16,10 +16,60 @@ let playerIdle;
 let playerSelect;
 let playerWalk;
 let walking = false;
+let controlLock = true;
 
 const raycaster = new THREE.Raycaster();
 
 const objects = [];
+
+//cutscene variables
+const scenes = {
+    "opening": [
+        {
+            "cam": "player",
+            "dialogue": [
+                "Family has always been the most important thing to me in life.",
+                "Nothing matters to me more than them. I would die for my lovely mate and every single one of my darling pups.",
+                "Yesterday, my precious pup was taken away.",
+                "After hours of desparate searching, I recieved an anonymous note telling me to come here... The Roaring Bison.",
+                "I don't know what I'll find here, but I do know that I'll do anything to get my pup back!"
+            ],
+            "animation": {
+                "target": "player",
+                "name": "select"
+            }
+        },
+        {
+            "cam": "bartender",
+            "dialogue": [
+                "Oi, we're closed! What're you-",
+                "A coyote, huh... What's a /meat-eater/ like you doing here?"
+            ],
+            "animation": {
+                "target": "bartender",
+                "name": "select"
+            }
+        },
+        {
+            "cam": "player",
+            "dialogue": [
+                "Not the friendliest introduction... though I don't know what I expected.",
+                "Let's start by talking to the bartender."
+            ],
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "updateQuest":true,
+            "endCam": "frontTavern"
+        }
+    ],
+    "bartender": [],
+    "patron": []
+}
+let cutscene;
+let shotI;
+let dialogueI;
 
 const cameraPositions = {
     'frontTavern' : {
@@ -33,33 +83,22 @@ const cameraPositions = {
     'poster' : {
         'pos' : [-10, 5, -12],
         'look': [-10, 5, -14.5]
+    },
+    'bartender' : {
+       'pos' : [-5, 10, 15],
+        'look': [8, 5, 4] 
     }
 };
 let currentCam = 'frontTavern';
 
 let currentQuest = 0;
 const quests = [
+    "",
     "Talk to the bartender",
-    "Confront the shifty patron"
+    "Confront the shifty patron",
+    "Find the "
 ]
 
-const scenes = {
-    "opening": [
-        {
-            "cam": "player",
-            "dialogue": [
-                "Family has always been the most important thing to me in life.",
-                "Nothing matters to me more than them. I would die for my lovely mate and every single one of my darling pups.",
-                "Yesterday, my precious pup was taken away.",
-                "After hours of desparate searching, I recieved an anonymous note telling me to come here... The Roaring Bison.",
-                "I don't know what I'll find here, but I do know that I'll do anything to get my pup back!",
-                "It's morning so it's pretty much empty in here, as expected. I guess let's start by talking to the bartender."
-            ]
-        }
-    ],
-    "bartender": [],
-    "patron": []
-}
 
 // ---------------------------------------------------
 // Scene
@@ -78,8 +117,6 @@ const camera = new THREE.PerspectiveCamera(
     0.1,
     1000
 );
-
-changeCameraPosition('frontTavern');
 
 
 // ---------------------------------------------------
@@ -179,7 +216,7 @@ scene.add(winBLight.target);
 //light coming in from door
 const doorLight = new THREE.PointLight(
     0xffffff,
-    100
+    50
 );
 doorLight.position.set(-3, 1, 25);
 doorLight.decay = 1.5;
@@ -271,10 +308,18 @@ posterCollision.position.set(-10, 1, -14.5);
 posterCollision.name = "poster";
 scene.add(posterCollision);
 
-// ---------------------------------------------------
-// Shapes
-// ---------------------------------------------------
-
+const doorTexture = await textureLoader.loadAsync('textures/door.jpg');
+//door + wall behind coyote
+const doorWall = new THREE.Mesh(
+    new THREE.BoxGeometry(40, 20, 0.1),
+    new THREE.MeshBasicMaterial({
+        map: doorTexture,
+        color: 0x777777
+    })
+);
+doorWall.position.set(8, 5, 25);
+scene.add(doorWall);
+doorWall.visible = false;
 
 // ---------------------------------------------------
 // Animal Models
@@ -453,7 +498,6 @@ document.onkeydown = function handleKeyDown(event) {
    var c = event.keyCode;
    var key = String.fromCharCode(c);
 
-
 	//Place key down detection code here
 }
 
@@ -465,6 +509,11 @@ document.onkeyup = function handleKeyUp(event) {
    var key = String.fromCharCode(c);
 
 	//Place key up detection code here
+    //check to see if they're continuing dialogue when buttons are released
+  
+        if(controlLock && (key == "E" || key == " ")){
+            updateCutscene();
+        }
 }
 
 //isPressed(c)
@@ -516,7 +565,7 @@ function handleKeys(delta)
         walk(x, z, delta);
    }
 
-   if (isPressed("E")){
+    if ( !controlLock && isPressed("E")){
         //interact
         checkInteraction();
    }
@@ -594,16 +643,28 @@ window.addEventListener('resize', () => {
 // Helper Functions
 // ---------------------------------------------------
 
+//HTML related
 function finishLoading(){
     document.getElementById("loadingScreen").style.visibility = "hidden";
+
+    startScene("opening");
 }
 
-function updateQuestText(text){
+function updateQuest(){
+    currentQuest++;
+    let text = quests[currentQuest];
+
     document.getElementById("quest").innerHTML = text;
 }
 
+function updateDialogue(text){
+    document.getElementById("dialogue").innerHTML = text;
+    document.getElementById("dialogue").style.visibility = "visible";
+}
+
+//Player Input Related
 function walk(x, z, delta){
-    if(!position){
+    if(!position || controlLock){
         return;
     }
     position.x += x * delta;
@@ -666,19 +727,6 @@ function playerColliding(x, z, delta){
     return colliding;
 }
 
-function changeCameraPosition(key) {
-    if(key == "player") {
-        camera.position.set(player.position.x, player.position.y + 3, player.position.z - 3);
-        camera.lookAt(player.position.x, player.position.y, player.position.z);
-        currentCam = key;
-    }
-    else{
-        camera.position.set(cameraPositions[key]['pos'][0], cameraPositions[key]['pos'][1], cameraPositions[key]['pos'][2]);
-        camera.lookAt(new THREE.Vector3(cameraPositions[key]['look'][0], cameraPositions[key]['look'][1], cameraPositions[key]['look'][2]));
-        currentCam = key;
-    }
-}
-
 function checkInteraction(){
     const direction = new THREE.Vector3(0,0,1).applyQuaternion(player.quaternion);
 
@@ -711,4 +759,116 @@ function checkInteraction(){
         }
         
     }
+}
+
+//Cutscene Related
+function changeCameraPosition(key) {
+    if(key == "player") {
+        //need to add something that takes into account facing direction
+        camera.position.set(player.position.x - 3, player.position.y + 3.5, player.position.z - 4);
+        camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
+        currentCam = key;
+
+        doorWall.visible = true;
+    }
+    else{
+        camera.position.set(cameraPositions[key]['pos'][0], cameraPositions[key]['pos'][1], cameraPositions[key]['pos'][2]);
+        camera.lookAt(new THREE.Vector3(cameraPositions[key]['look'][0], cameraPositions[key]['look'][1], cameraPositions[key]['look'][2]));
+        currentCam = key;
+        doorWall.visible = false;
+    }
+}
+
+function startScene(sceneName){
+    controlLock = true;
+    cutscene = scenes[sceneName];
+
+    shotI = 0;
+    let shot = cutscene[shotI];
+
+    changeCameraPosition(shot["cam"]);
+
+    dialogueI = 0;
+    let dialogue = shot["dialogue"][dialogueI];
+    updateDialogue(dialogue);
+
+    if(shot["animation"]["target"] == "player"){
+        playerMixer.stopAllAction();
+        
+        if(shot["animation"]["name"] == "select"){
+            playerSelect.play();
+        }
+    }
+}
+
+//called when the player presses e or space during a cutscene
+function updateCutscene(){
+    //go to the next line of dialogue 
+    dialogueI++;
+    //if this was the last line of dialogue in this shot, move to the next shot
+    if(dialogueI >= cutscene[shotI]["dialogue"].length){
+        shotI++;
+        //if this was the last shot in the scene, end the scene
+        if(shotI >= cutscene.length){
+            endScene();
+        }
+        //if it wasn't, update camera and animation
+        else{
+            let shot = cutscene[shotI];
+
+            changeCameraPosition(shot["cam"]);
+
+            let dialogue = shot["dialogue"][dialogueI];
+            updateDialogue(dialogue);
+
+            if(shot["animation"]["target"] == "player"){
+                playerMixer.stopAllAction();
+                
+                if(shot["animation"]["name"] == "select"){
+                    playerSelect.play();
+                }
+            }
+            //if not player...
+            else{
+                let target = shot["animation"]["target"];
+                mixers[target].stopAllAction();
+                if(shot["animation"]["name"] == "select"){
+                    selects[target].play();
+                }
+            }
+
+            dialogueI = 0;
+            updateDialogue(cutscene[shotI]["dialogue"][dialogueI]);
+
+            //and if this scene updates the quest, update it
+            if(cutscene[shotI]["updateQuest"]){
+                updateQuest();
+            }
+        }
+    }
+    //if this was not the last line of dialogue, just update dialogue
+    else{
+        updateDialogue(cutscene[shotI]["dialogue"][dialogueI]);
+    }
+}
+
+function nextShot(){
+
+}
+
+function endScene(){
+    controlLock = false;
+    changeCameraPosition(cutscene[shotI - 1]["endCam"]);
+    document.getElementById("dialogue").style.visibility = "hidden";
+    cutscene = null;
+
+    //make everyone go back to idle animations
+    playerMixer.stopAllAction();
+    playerIdle.play()
+    for (let x in mixers){
+        mixers[x].stopAllAction();
+    };
+    for (let x in idles){
+        idles[x].play();
+    };
 }

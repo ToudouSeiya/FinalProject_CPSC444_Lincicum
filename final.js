@@ -469,6 +469,10 @@ const cameraPositions = {
     'patron2' : {
         'pos' : [-12, 7, -6],
         'look': [-19, 2, -12] 
+    },
+    'stairs' : {
+        'pos' : [2, 15, -10],
+        'look': [10, 9, -12] 
     }
 };
 let currentCam = 'frontTavern';
@@ -480,7 +484,9 @@ const quests = [
     "Confront the shady patron",
     "Search the boxes for the missing key",
     "Give the key to the shady patron",
-    "Head to the back room"
+    "Head to the back room \n(Press E at the stairs)",
+    "Head to the back room \n(Press E at the door)",
+    "Talk to the stranger"
 ]
 
 
@@ -940,20 +946,40 @@ function handleKeys(delta)
    walking = false;
 
    if (isPressed("W") || isPressed("&")) {
-        z -= speed;
+        if(currentCam == "stairs" || currentCam == "backroom") {
+            x += speed;
+        }
+        else {
+            z -= speed;
+        }
    }
 
    if (isPressed("A") || isPressed("%")) {
-        x -= speed;
+        if(currentCam == "stairs" || currentCam == "backroom") {
+            z -= speed;
+        }
+        else {
+            x -= speed;
+        }
    }
 
    if (isPressed("S") || isPressed("(")) 
    {
-        z += speed;
+        if(currentCam == "stairs" || currentCam == "backroom") {
+            x -= speed;
+        }
+        else {
+            z += speed;
+        }
    }
 
    if (isPressed("D") || isPressed("'")) {
-        x+= speed;
+        if(currentCam == "stairs" || currentCam == "backroom") {
+            z += speed;
+        }
+        else {
+            x += speed;
+        }
    }
 
    if(x != 0 || z != 0){
@@ -1092,7 +1118,12 @@ function walk(x, z, delta){
     }
 
     //check if camera changes
-    if(currentCam != "backTavern" && player.position.z <= 5){
+    if(currentQuest==6){
+        if (currentCam != "stairs"){
+            changeCameraPosition("stairs");
+        }
+    }
+    else if(currentCam != "backTavern" && player.position.z <= 5){
         changeCameraPosition("backTavern");
     }
     else if(currentCam != "frontTavern" && player.position.z > 5){
@@ -1186,6 +1217,16 @@ function checkInteraction(){
                 if (obj.object.name == "Caja4_Caja_4_0" || obj.object.name == "Caja2_Caja_2_0") {
                     startScene("crate2");
                 }
+            }
+
+            console.log(obj.object.name);
+            //stairs
+            if(!controlLock && currentQuest==5 && obj.object.name=="Escaleras_Escaleras1_0") {
+                //teleport to top of stairs
+                player.position.set(7, 9, -13);
+                position = [7, 9, -13]
+                changeCameraPosition("stairs");
+                updateQuest();
             }
         }
         

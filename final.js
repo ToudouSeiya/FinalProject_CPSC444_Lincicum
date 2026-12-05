@@ -442,6 +442,16 @@ const scenes = {
     ],
     "backroom": [
         {
+          "cam": "backroom",
+            "animation": {
+                "target": "king",
+                "name": "idle"
+            },
+            "dialogue": [
+                "<i>Ka-chunk</i>"
+            ]
+        },
+        {
           "cam": "king",
             "animation": {
                 "target": "king",
@@ -455,14 +465,56 @@ const scenes = {
           "cam": "player",
             "animation": {
                 "target": "player",
-                "name": "select"
+                "name": "idle"
             },
             "dialogue": [
                 "<i>Who the...?</i>",
                 "<i>...this must be who sent me the note.</i>"
             ],
-            "updateQuest": true,
-            "endCam" : "backroom"
+            "updateQuest": true
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "Are you the one who sent me a note this morning?"
+            ]
+        },
+        {
+          "cam": "king",
+            "animation": {
+                "target": "king",
+                "name": "idle"
+            },
+            "dialogue": [
+                "I may have had something to do with it..."
+            ]
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "Do you know where my pup is?! Tell me!"
+            ]
+        },
+        {
+          "cam": "king",
+            "animation": {
+                "target": "king",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Relax now, runt. I'll tell you.",
+                "Sit down and I'll tell you the story from the start..."
+            ],
+            "endCam" : "backroom",
+            "endGame" : true
         }
     ]
 }
@@ -734,6 +786,10 @@ const textureLoader = new THREE.TextureLoader();
 const backroomWallTexture = await textureLoader.loadAsync('textures/backroomWall.jpg');
 backroomWallTexture.anisotropy = 0.1;
 backroomWallTexture.depth = 0.1;
+backroomWallTexture.wrapS = THREE.RepeatWrapping;
+backroomWallTexture.wrapT = THREE.RepeatWrapping;
+backroomWallTexture.repeat.set(4,4);
+
 //wall to finish out the backroom
 const backroomWall = new THREE.Mesh(
     new THREE.BoxGeometry(30, 20, 0.1),
@@ -883,7 +939,7 @@ loader.load('models/puma.glb', function(gltf) {
     action.play();
 
     idles.king = action;
-    selects.king = mixers.king.clipAction(gltf.animations[7]);
+    selects.king = mixers.king.clipAction(gltf.animations[5]);
 
     puma.visible = false;
 });
@@ -1167,6 +1223,10 @@ function updateDialogue(text){
     document.getElementById("dialogue").style.visibility = "visible";
 }
 
+function endGame(){
+    document.getElementById("endGame").style.visibility = "visible";
+}
+
 //Player Input Related
 function walk(x, z, delta){
     if(!position || controlLock){
@@ -1323,8 +1383,8 @@ function checkInteraction(){
                 backroom.visible = true;
                 king.visible = true;
                 tavern.visible = false;
-                player.position.set(20, 11, -13);
-                position = [20, 11, -13]
+                player.position.set(25, 11, -13);
+                position = [25, 11, -13]
                 changeCameraPosition("backroom");
                 startScene("backroom");
             }
@@ -1339,8 +1399,8 @@ function changeCameraPosition(key) {
         //special shot in backroom
         if(currentQuest==6 || currentQuest==7){
             tavern.visible = true;
-            camera.position.set(player.position.x + 3, player.position.y + 3, player.position.z - 4);
-            camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
+            camera.position.set(player.position.x, player.position.y + 3, player.position.z);
+            camera.lookAt(player.position.x + 5, player.position.y + 1, player.position.z);
         }
         else if(player.position.z >= 0){
             camera.position.set(player.position.x - 3, player.position.y + 3, player.position.z - 4);
@@ -1410,7 +1470,12 @@ function updateCutscene(){
         shotI++;
         //if this was the last shot in the scene, end the scene
         if(shotI >= cutscene.length){
-            endScene();
+            if(cutscene[shotI-1]["endGame"]){
+                endGame();
+            }
+            else{
+                endScene();
+            }
         }
         //if it wasn't, update camera and animation
         else{

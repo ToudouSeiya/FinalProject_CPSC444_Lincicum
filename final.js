@@ -439,6 +439,31 @@ const scenes = {
             ],
             "endCam": "frontTavern" 
         }
+    ],
+    "backroom": [
+        {
+          "cam": "king",
+            "animation": {
+                "target": "king",
+                "name": "idle"
+            },
+            "dialogue": [
+                "Oh? And who are you?"
+            ]
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "<i>Who the...?</i>",
+                "<i>...this must be who sent me the note.</i>"
+            ],
+            "updateQuest": true,
+            "endCam" : "backroom"
+        }
     ]
 }
 let cutscene;
@@ -473,6 +498,14 @@ const cameraPositions = {
     'stairs' : {
         'pos' : [2, 15, -10],
         'look': [10, 9, -12] 
+    },
+    'backroom' : {
+        'pos' : [15, 20, -5],
+        'look': [30, 10, -5] 
+    },
+    'king' : {
+        'pos' : [25, 15, -15],
+        'look': [40, 10, -8] 
     }
 };
 let currentCam = 'frontTavern';
@@ -484,9 +517,9 @@ const quests = [
     "Confront the shady patron",
     "Search the boxes for the missing key",
     "Give the key to the shady patron",
-    "Head to the back room \n(Press E at the stairs)",
-    "Head to the back room \n(Press E at the door)",
-    "Talk to the stranger"
+    "Head to the back room <br>(Press E at the stairs)",
+    "Head to the back room <br>(Press E at the door)",
+    "Talk to the puma"
 ]
 
 
@@ -653,6 +686,28 @@ loader.load('models/tavern2.glb', function(gltf) {
     finishLoading();
 });
 
+//put a collision object at the top of the stairs to stop you from walking off
+let stairTop = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 2, 2),
+    new THREE.MeshBasicMaterial({
+        "visible": false
+    })
+);
+stairTop.position.set(3, 9, -12);
+scene.add(stairTop);
+objects.push(stairTop);
+
+//invisible object as door interactable
+let doorInteractable = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 2, 5),
+    new THREE.MeshBasicMaterial({
+        "visible" : false
+    })
+)
+doorInteractable.position.set(15, 9, -12);
+scene.add(doorInteractable);
+doorInteractable.name = "door";
+
 let backroom;
 loader.load('models/tavern.glb', function(gltf) {
     backroom = gltf.scene;
@@ -675,6 +730,22 @@ loader.load('models/tavern.glb', function(gltf) {
 });
 
 const textureLoader = new THREE.TextureLoader();
+
+const backroomWallTexture = await textureLoader.loadAsync('textures/backroomWall.jpg');
+backroomWallTexture.anisotropy = 0.1;
+backroomWallTexture.depth = 0.1;
+//wall to finish out the backroom
+const backroomWall = new THREE.Mesh(
+    new THREE.BoxGeometry(30, 20, 0.1),
+    new THREE.MeshBasicMaterial({
+        "map": backroomWallTexture,
+        "color": 0x332200
+    })
+);
+backroomWall.position.set(30, 17, -18);
+scene.add(backroomWall);
+objects.push(backroomWall);
+
 const posterTexture = await textureLoader.loadAsync( 'textures/WantedPoster.png' );
 
 //wanted poster
@@ -916,6 +987,18 @@ document.onkeyup = function handleKeyUp(event) {
         if(controlLock && key == " "){
             updateCutscene();
         }
+
+    //debug
+    if(currentQuest != 6 && key == "T"){
+        currentQuest = 6;
+        backroom.visible = true;
+                king.visible = true;
+                tavern.visible = false;
+                player.position.set(20, 11, -13);
+                position = [20, 11, -13]
+                changeCameraPosition("backroom");
+                startScene("backroom");
+    }
 }
 
 //isPressed(c)
@@ -1118,9 +1201,15 @@ function walk(x, z, delta){
     }
 
     //check if camera changes
+    //specific camera angles for the more limited stairs and back room views if that far in game
     if(currentQuest==6){
         if (currentCam != "stairs"){
             changeCameraPosition("stairs");
+        }
+    }
+    else if (currentQuest==7){
+        if (currentCam != "backroom"){
+            changeCameraPosition("backroom");
         }
     }
     else if(currentCam != "backTavern" && player.position.z <= 5){
@@ -1145,7 +1234,7 @@ function playerColliding(x, z, delta){
         let objectBox = new THREE.Box3().setFromObject(object);
 
         if (playerBox.intersectsBox(objectBox)) {
-            //console.log("Collision detected with object:", object.name);
+            
             colliding = true;
             break;
         }
@@ -1219,7 +1308,6 @@ function checkInteraction(){
                 }
             }
 
-            console.log(obj.object.name);
             //stairs
             if(!controlLock && currentQuest==5 && obj.object.name=="Escaleras_Escaleras1_0") {
                 //teleport to top of stairs
@@ -1228,8 +1316,19 @@ function checkInteraction(){
                 changeCameraPosition("stairs");
                 updateQuest();
             }
+            
+            //backroom door
+            if(!controlLock && currentQuest==6 && obj.object.name=="door"){
+                //teleport past the door, show the backroom, and start a scene
+                backroom.visible = true;
+                king.visible = true;
+                tavern.visible = false;
+                player.position.set(20, 11, -13);
+                position = [20, 11, -13]
+                changeCameraPosition("backroom");
+                startScene("backroom");
+            }
         }
-        
     }
 }
 
@@ -1237,7 +1336,13 @@ function checkInteraction(){
 function changeCameraPosition(key) {
     if(key == "player") {
         //check position to make sure the best shot is achieved
-        if(player.position.z >= 0){
+        //special shot in backroom
+        if(currentQuest==6 || currentQuest==7){
+            tavern.visible = true;
+            camera.position.set(player.position.x + 3, player.position.y + 3, player.position.z - 4);
+            camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
+        }
+        else if(player.position.z >= 0){
             camera.position.set(player.position.x - 3, player.position.y + 3, player.position.z - 4);
             camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 1);
         }
@@ -1254,6 +1359,9 @@ function changeCameraPosition(key) {
         camera.lookAt(new THREE.Vector3(cameraPositions[key]['look'][0], cameraPositions[key]['look'][1], cameraPositions[key]['look'][2]));
         currentCam = key;
         doorWall.visible = false;
+        if(currentQuest==6 || currentQuest==7){
+            tavern.visible = false;
+        }
     }
 }
 

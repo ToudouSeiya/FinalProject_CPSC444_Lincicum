@@ -190,7 +190,7 @@ const scenes = {
                 "name": "idle"
             },
             "dialogue": [
-                "I suppose it wouldn't hurt. Just don't take too long, and don't try to go into the back or anything."
+                "I suppose it wouldn't hurt. Just don't take too long."
             ],
             "updateQuest": true,
             "endCam": "frontTavern"
@@ -349,9 +349,43 @@ const scenes = {
                 "name": "select"
             },
             "dialogue": [
-                "Huh? Whaddyou want?"
+                "Ah! Perfect! Give it here!"
+            ]
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "select"
+            },
+            "dialogue": [
+                "Hey now, not until you tell me what you know!"
+            ]
+        },
+        {
+          "cam": "patron2",
+            "animation": {
+                "target": "patron",
+                "name": "select"
+            },
+            "dialogue": [
+                "Yeah, yeah...",
+                "The one who sent you that note is in the back room right now.",
+                "Take this key and go see him, but be hush-hush about it, alright?",
+                "Not that I think that bison would really care..."
+            ]
+        },
+        {
+          "cam": "player",
+            "animation": {
+                "target": "player",
+                "name": "idle"
+            },
+            "dialogue": [
+                "<i>Finally... Let's see what this is all about.</i>"
             ],
-            "endCam": "backTavern" 
+            "updateQuest": true,
+            "endCam" : "backTavern"
         }
     ],
     "chest1": [
@@ -1119,7 +1153,7 @@ function checkInteraction(){
                 else if (!controlLock && currentQuest==3 && !keyFound){
                     startScene("patronNoKey");
                 }
-                else if (!controlLock && currentQuest==3 && !keyFound){
+                else if (!controlLock && currentQuest==4 && keyFound){
                     startScene("patronTwo");
                 }
                 else {

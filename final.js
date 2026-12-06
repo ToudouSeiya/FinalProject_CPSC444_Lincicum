@@ -7,6 +7,16 @@ import * as THREE from 'three';
 //import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+//audio variables
+const listener = new THREE.AudioListener();
+const audioLoader = new THREE.AudioLoader();
+let playerNoise;
+let bartenderNoise;
+let patronNoise;
+let kingNoise;
+let walkingNoise;
+
+//animation variables
 const loader = new GLTFLoader();
 const mixers = {};
 const idles = {};
@@ -18,6 +28,7 @@ let playerWalk;
 let walking = false;
 let controlLock = true;
 
+//object interaction variables
 const raycaster = new THREE.Raycaster();
 
 const objects = [];
@@ -593,6 +604,7 @@ const camera = new THREE.PerspectiveCamera(
     1000
 );
 
+camera.add(listener);
 
 // ---------------------------------------------------
 // Renderer
@@ -709,6 +721,36 @@ for (const light of [win1Light, win2Light, win3Light, winBLight, fireLight, door
     light.shadow.camera.far = 50;
 }
 
+//---------------------------------------------------
+// Audio
+// ---------------------------------------------------
+const music = new THREE.Audio(listener);
+audioLoader.load("audio/bgMusic.mp3", function(buffer) {
+    music.setBuffer(buffer);
+    music.setVolume(0.25);
+    music.duration = 13;
+    music.setLoop(true);
+})
+
+const sfx = new THREE.Audio(listener);
+sfx.setVolume(1);
+sfx.setLoop(false);
+sfx.duration = 0.75;
+audioLoader.load("audio/dragon-studio-deer-snort-472365.mp3", function(buffer){
+    patronNoise = buffer;
+})
+audioLoader.load("audio/freesound_community-footsteps-on-wood-floor-14735.mp3", function(buffer){
+    walkingNoise = buffer;
+})
+audioLoader.load("audio/magiaz-ox_mooing-416700.mp3", function(buffer){
+    bartenderNoise = buffer;
+})
+audioLoader.load("audio/sondangsirait419-harimau-220046.mp3", function(buffer){
+    kingNoise = buffer;
+})
+audioLoader.load("audio/spinopel-street-dog-290841.mp3", function(buffer){
+    playerNoise = buffer;
+})
 
 // ---------------------------------------------------
 // Setting
@@ -1043,18 +1085,6 @@ document.onkeyup = function handleKeyUp(event) {
         if(controlLock && key == " "){
             updateCutscene();
         }
-
-    //debug
-    if(currentQuest != 6 && key == "T"){
-        currentQuest = 6;
-        backroom.visible = true;
-                king.visible = true;
-                tavern.visible = false;
-                player.position.set(20, 11, -13);
-                position = [20, 11, -13]
-                changeCameraPosition("backroom");
-                startScene("backroom");
-    }
 }
 
 //isPressed(c)
@@ -1146,6 +1176,10 @@ function animate(now) {
 
     requestAnimationFrame(animate);
 
+    if(!music.isPlaying){
+        music.play();
+    }
+
     const delta = previousTime === undefined ? 0 : (now - previousTime) / 1000; 
     previousTime = now;
 
@@ -1207,6 +1241,7 @@ window.addEventListener('resize', () => {
 //HTML related
 function finishLoading(){
     document.getElementById("loadingScreen").style.visibility = "hidden";
+    music.play();
 
     startScene("opening");
 }
@@ -1235,6 +1270,7 @@ function walk(x, z, delta){
     position.x += x * delta;
     position.z += z * delta;
 
+    playAudio(walkingNoise);
     
 
     //animate
@@ -1538,4 +1574,17 @@ function endScene(){
     for (let x in idles){
         idles[x].play();
     };
+}
+
+//audio functions
+
+function playAudio(sound) {
+    if(sfx.buffer != sound){
+        sfx.stop();
+        sfx.setBuffer(sound);
+    }
+    if(!sfx.isPlaying){
+        sfx.play();
+        console.log("audio playing: " + sound);
+    }
 }

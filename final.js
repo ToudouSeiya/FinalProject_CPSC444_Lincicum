@@ -10,11 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 //audio variables
 const listener = new THREE.AudioListener();
 const audioLoader = new THREE.AudioLoader();
-let playerNoise;
-let bartenderNoise;
-let patronNoise;
-let kingNoise;
-let walkingNoise;
+const noises = {};
 
 //animation variables
 const loader = new GLTFLoader();
@@ -41,6 +37,7 @@ const scenes = {
     "opening": [
         {
             "cam": "player",
+            "audio": "playerNoise",
             "dialogue": [
                 "Family has always been the most important thing to me in life.",
                 "Nothing matters to me more than them. I would die for my lovely mate and every single one of my darling pups.",
@@ -55,6 +52,7 @@ const scenes = {
         },
         {
             "cam": "bartender",
+            "audio": "bartenderNoise",
             "dialogue": [
                 "Oi, we're closed! What're you-",
                 "A coyote, huh... What's a <i>meat-eater</i> like you doing here?"
@@ -66,6 +64,7 @@ const scenes = {
         },
         {
             "cam": "player",
+            "audio": "playerNoise",
             "dialogue": [
                 "Not the friendliest introduction... though I don't know what I expected.",
                 "Let's start by talking to the bartender."
@@ -81,6 +80,7 @@ const scenes = {
     "bartender": [
         {
             "cam":"bartender",
+            "audio": "bartenderNoise",
             "animation": {
                 "target": "bartender",
                 "name" : "select"
@@ -101,6 +101,7 @@ const scenes = {
         },
         {
             "cam": "player",
+            "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -111,6 +112,7 @@ const scenes = {
         },
         {
             "cam": "bartender",
+            "audio": "bartenderNoise",
             "animation": {
                 "target": "bartender",
                 "name": "idle"
@@ -132,6 +134,7 @@ const scenes = {
         },
         {
             "cam": "patron",
+            "audio": "playerNoise",
             "animation": {
                 "target": "patron",
                 "name": "idle"
@@ -142,6 +145,7 @@ const scenes = {
         },
         {
             "cam": "bartender",
+            "audio": "bartenderNoise",
             "animation": {
                 "target": "bartender",
                 "name": "idle"
@@ -153,6 +157,7 @@ const scenes = {
         },
         {
             "cam": "player",
+            "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -163,6 +168,7 @@ const scenes = {
         },
         {
             "cam": "bartender",
+            "audio": "bartenderNoise",
             "animation": {
                 "target": "bartender",
                 "name": "idle"
@@ -186,6 +192,7 @@ const scenes = {
         },
         {
             "cam": "player",
+            "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -196,6 +203,7 @@ const scenes = {
         },
         {
             "cam": "bartender",
+            "audio": "bartenderNoise",
             "animation": {
                 "target": "bartender",
                 "name": "idle"
@@ -210,6 +218,7 @@ const scenes = {
     "bartenderTwo" : [
         {
             "cam": "bartender",
+            "audio": "bartenderNoise",
             "animation": {
                 "target": "bartender",
                 "name": "idle"
@@ -223,6 +232,7 @@ const scenes = {
     "patron": [
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "select"
@@ -233,6 +243,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -243,6 +254,7 @@ const scenes = {
         },
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "select"
@@ -256,6 +268,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -266,6 +279,7 @@ const scenes = {
         },
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "idle"
@@ -279,6 +293,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -289,6 +304,7 @@ const scenes = {
         },
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "idle"
@@ -315,6 +331,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -329,6 +346,7 @@ const scenes = {
     "patronNoKey": [
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "select"
@@ -342,6 +360,7 @@ const scenes = {
     "patronIdle": [
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "select"
@@ -355,6 +374,7 @@ const scenes = {
     "patronTwo": [
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "select"
@@ -365,6 +385,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -375,6 +396,7 @@ const scenes = {
         },
         {
           "cam": "patron2",
+          "audio": "patronNoise",
             "animation": {
                 "target": "patron",
                 "name": "select"
@@ -464,6 +486,7 @@ const scenes = {
         },
         {
           "cam": "king",
+          "audio": "kingNoise",
             "animation": {
                 "target": "king",
                 "name": "idle"
@@ -486,6 +509,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -496,6 +520,7 @@ const scenes = {
         },
         {
           "cam": "king",
+          "audio": "kingNoise",
             "animation": {
                 "target": "king",
                 "name": "idle"
@@ -506,6 +531,7 @@ const scenes = {
         },
         {
           "cam": "player",
+          "audio": "playerNoise",
             "animation": {
                 "target": "player",
                 "name": "select"
@@ -516,6 +542,7 @@ const scenes = {
         },
         {
           "cam": "king",
+          "audio": "kingNoise",
             "animation": {
                 "target": "king",
                 "name": "idle"
@@ -737,19 +764,19 @@ sfx.setVolume(1);
 sfx.setLoop(false);
 sfx.duration = 0.75;
 audioLoader.load("audio/dragon-studio-deer-snort-472365.mp3", function(buffer){
-    patronNoise = buffer;
+    noises.patronNoise = buffer;
 })
 audioLoader.load("audio/freesound_community-footsteps-on-wood-floor-14735.mp3", function(buffer){
-    walkingNoise = buffer;
+    noises.walkingNoise = buffer;
 })
 audioLoader.load("audio/magiaz-ox_mooing-416700.mp3", function(buffer){
-    bartenderNoise = buffer;
+    noises.bartenderNoise = buffer;
 })
 audioLoader.load("audio/sondangsirait419-harimau-220046.mp3", function(buffer){
-    kingNoise = buffer;
+    noises.kingNoise = buffer;
 })
 audioLoader.load("audio/spinopel-street-dog-290841.mp3", function(buffer){
-    playerNoise = buffer;
+    noises.playerNoise = buffer;
 })
 
 // ---------------------------------------------------
@@ -1270,7 +1297,7 @@ function walk(x, z, delta){
     position.x += x * delta;
     position.z += z * delta;
 
-    playAudio(walkingNoise);
+    playAudio(noises.walkingNoise);
     
 
     //animate
@@ -1495,6 +1522,10 @@ function startScene(sceneName){
             idles[target].play();
         }
     }
+
+    if(shot["audio"]){
+        playAudio(noises[shot["audio"]]);
+    }
 }
 
 //called when the player presses space during a cutscene
@@ -1516,6 +1547,9 @@ function updateCutscene(){
         //if it wasn't, update camera and animation
         else{
             let shot = cutscene[shotI];
+            if(cutscene[shotI]["audio"]){
+                playAudio(noises[cutscene[shotI]["audio"]]);
+            }
 
             changeCameraPosition(shot["cam"]);
 
@@ -1582,6 +1616,18 @@ function playAudio(sound) {
     if(sfx.buffer != sound){
         sfx.stop();
         sfx.setBuffer(sound);
+        if(sound == noises["bartenderNoise"]){
+            sfx.duration = 2;
+            sfx.offset = 0.5;
+        }
+        else if (sound == noises["patronNoise"]){
+            sfx.setVolume(0.7);
+            sfx.offset = 0.5;
+        }
+        else{
+            sfx.duration = 0.75;
+            sfx.offset = 0;
+        }
     }
     if(!sfx.isPlaying){
         sfx.play();

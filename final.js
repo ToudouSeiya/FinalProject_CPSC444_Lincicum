@@ -1446,8 +1446,8 @@ function checkInteraction(){
                 backroom.visible = true;
                 king.visible = true;
                 tavern.visible = false;
-                player.position.set(25, 11, -13);
-                position = [25, 11, -13]
+                player.position.set(20, 11, -13);
+                position = [20, 11, -13]
                 changeCameraPosition("backroom");
                 startScene("backroom");
             }
